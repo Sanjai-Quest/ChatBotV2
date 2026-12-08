@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Redis Latency Demo</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <main class="container">
+    <header class="page-header">
+      <h1>Customer-Support Latency with Redis</h1>
+      <p class="subtitle">
+        Sequential comparison of one query without Redis, with Redis on first pass, and on repeat.
+      </p>
+    </header>
+
+    <section class="query-section" aria-label="Query input">
+      <form id="chat-form" class="query-form">
+        <label for="query-input" class="field-label">Support question (max 200 characters)</label>
+        <div class="input-row">
+          <input
+            id="query-input"
+            name="message"
+            type="text"
+            maxlength="200"
+            required
+            autocomplete="off"
+            placeholder="e.g. what is your refund policy?"
+          >
+          <button id="run-btn" type="submit">Run</button>
+        </div>
+      </form>
+      <p id="status-line" class="status-line" aria-live="polite">Idle.</p>
+    </section>
+
+    <section id="results-section" class="results-section" aria-live="polite" hidden>
+      <h2>This Run</h2>
+      <div class="legend" aria-label="Stage legend">
+        <span class="legend-item"><span class="swatch swatch-redis"></span>Redis lookup / store</span>
+        <span class="legend-item"><span class="swatch swatch-classify"></span>Classify</span>
+        <span class="legend-item"><span class="swatch swatch-llm"></span>LLM</span>
+      </div>
+
+      <div id="bars-container" class="bars-container"></div>
+      <p id="not-stored-note" class="note-line" hidden></p>
+      <p id="speedup-summary" class="summary-line" hidden></p>
+
+      <div class="answer-block">
+        <h3>Answer (from cached-path request)</h3>
+        <p id="answer-meta" class="meta-line"></p>
+        <p id="answer-text" class="answer-text"></p>
+      </div>
+    </section>
+
+    <section id="session-section" class="session-section" hidden>
+      <h2>Session Medians <span class="muted">(small samples are noisy)</span></h2>
+      <div class="table-wrap">
+        <table class="session-table">
+          <thead>
+            <tr>
+              <th scope="col">Path</th>
+              <th scope="col">n</th>
+              <th scope="col">Median server (ms)</th>
+              <th scope="col">Median browser (ms)</th>
+            </tr>
+          </thead>
+          <tbody id="session-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="page-footer">
+      <p>
+        <strong>What is measured:</strong>
+        <code>server_total_ms</code> covers the FastAPI handler only (Redis lookup, TF-IDF intent
+        classification, LLM HTTP call, and Redis store). Browser total measures
+        <code>performance.now()</code> from before <code>fetch</code> until response JSON is parsed;
+        the difference is network plus serialization overhead. The first-request row and the
+        no-Redis row both include an LLM call; differences between them are LLM variance, not a
+        Redis effect.
+      </p>
+      <p id="footer-meta">
+        Provider: <span id="meta-provider">openai</span> |
+        Model: <span id="meta-model">unknown</span> |
+        Host region: <span id="meta-region">local (WSL2)</span> |
+        Date: <span id="meta-date">2026-12-07</span>
+      </p>
+      <p>
+        Questions are sent to Groq; do not enter personal information.
+        <span id="repo-wrap">Repository: <a id="repo-link" href="/healthz">configured locally</a></span>
+      </p>
+    </footer>
+  </main>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

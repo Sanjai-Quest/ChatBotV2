@@ -1,0 +1,60 @@
+services:
+  - type: keyvalue
+    name: mlchatbot-cache
+    plan: free
+    region: singapore
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+
+  - type: web
+    name: mlchatbot-demo
+    runtime: python
+    plan: free
+    region: singapore
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips "$FORWARDED_ALLOW_IPS"
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: mlchatbot-cache
+          property: connectionString
+      - key: FORWARDED_ALLOW_IPS
+        value: "127.0.0.1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16"
+      - key: HOST_REGION
+        value: "Singapore"
+      - key: LLM_PROVIDER
+        value: "openai"
+      - key: LLM_BASE_URL
+        value: "https://api.groq.com/openai/v1"
+      - key: LLM_MODEL
+        value: "openai/gpt-oss-20b"
+      - key: LLM_REASONING_EFFORT
+        value: "low"
+      - key: LLM_TIMEOUT_SECONDS
+        value: "15.0"
+      - key: CACHE_TTL_SECONDS
+        value: "3600"
+      - key: CONFIDENCE_THRESHOLD
+        value: "0.35"
+      - key: VISITOR_RATE_LIMIT
+        value: "10"
+      - key: VISITOR_WINDOW_SECONDS
+        value: "60"
+      - key: GLOBAL_MINUTE_LLM_CAP
+        value: "18"
+      - key: GLOBAL_DAILY_LLM_CAP
+        value: "300"
+      - key: LLM_MAX_CONCURRENCY
+        value: "2"
+      - key: MAX_BODY_BYTES
+        value: "2048"
+      - key: LLM_API_KEY
+        sync: false
+      - key: ADMIN_TOKEN
+        sync: false
+      - key: REPO_URL
+        sync: false

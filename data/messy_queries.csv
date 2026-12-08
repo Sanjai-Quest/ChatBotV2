@@ -1,0 +1,21 @@
+instruction,intent
+cancel my ordr plz,cancel_order
+yo wheres my package??,track_order
+forgot my passwrd cant log in,recover_password
+how do i chnage my shiping adres,change_shipping_address
+my card got declined wtf,payment_issue
+lemme talk to a real person,contact_human_agent
+wanna delete my acc asap,delete_account
+how long til my stuff gets here,delivery_period
+do u guys take paypal or apple pay?,check_payment_methods
+need my invoice pdf rn,get_invoice
+this service sucks i want to complain,complaint
+can i get my money back,get_refund
+chek my refnd status,track_refund
+sign me up for the newsletter,newsletter_subscription
+wanna make a new acct,create_account
+whats the weather in tokyo today,out_of_scope
+write a python script to sort a list,out_of_scope
+who won the fifa world cup,out_of_scope
+tell me a funny joke,out_of_scope
+asdfghjkl qwerty,out_of_scope
